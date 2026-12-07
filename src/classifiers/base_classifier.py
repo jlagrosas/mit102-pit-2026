@@ -19,7 +19,9 @@ class BaseClassifier(ABC):
         Args:
             name (str): Name of the classification algorithm.
         """
+        
         self.name = name
+        self._is_trained = False
         self.model = self.build_model()
 
     
@@ -32,12 +34,12 @@ class BaseClassifier(ABC):
         """
         pass
 
-    @abstractmethod
-    def get_confusion_matrix(self):
-        """
-        Return the confusion matrix.
-        """
-        pass
+    # @abstractmethod
+    # def get_confusion_matrix(self):
+    #     """
+    #     Return the confusion matrix.
+    #     """
+    #     pass
     
     def get_model(self):
         """

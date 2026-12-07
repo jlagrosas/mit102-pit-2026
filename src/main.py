@@ -6,8 +6,14 @@ from classifiers.random_forest_classifier import RandomForestClassifier
 from classifiers.logistic_regression_classifier import LogisticRegressionClassifier
 from classifiers.naive_bayes_classifier import NaiveBayesClassifier
 from classifiers.svm_classifier import SVMClassifier
-from visualizers.results_visualizer import ResultsVisualizer
 from data.data_preparation import DataPreparation
+
+from evaluation.classification_evaluator import ClassificationEvaluator
+
+from evaluation.evaluation_reporter import EvaluationReporter
+from evaluation.overall_reporter import OverallReporter
+from visualizers.results_visualizer import ResultsVisualizer
+
 
 # Configuration
 BASE_DIR = Path(__file__).resolve().parent
@@ -29,6 +35,7 @@ SVM_GAMMA = "scale"
 
 def main():
 
+    # Getting input from args
     parser = argparse.ArgumentParser(
         description="Earthquake Impact Classification System",
         epilog="""
@@ -47,6 +54,8 @@ def main():
 
     args = parser.parse_args()
 
+
+
     # Load and prepare dataset using the DataPreparation class
     data_preparation = DataPreparation(DATASET_PATH)
     data_preparation.load_dataset()
@@ -57,11 +66,9 @@ def main():
     if args.command == "basic_info":
         return
 
-    # Run classifiers only when the command is "run".
-    # Create one visualizer for both classifiers
-    visualizer = ResultsVisualizer()
 
-    total_results = {}
+
+
 
     # ==========================================
     # 1. K-NEAREST NEIGHBORS
@@ -70,119 +77,108 @@ def main():
     print("\n\nRunning KNN Classifier...")
     print("Performing 10-Fold Cross Validation...")
 
-    knn = KNNClassifier(k=K_VALUE)
+    knn = KNNClassifier(k=K_VALUE)  
 
-    knn_results = knn.evaluate(
-        X,
-        y,
-        n_splits=N_SPLITS
-    )
-
-    if args.command == "run":
-        visualizer.display_results(knn.get_name(), knn_results)
-        total_results[knn.get_name()] = knn_results
-
-    # Display evaluation per fold
-    print("\nKNN EVALUATION RESULTS PER FOLD")
-    knn.display_results_per_fold()
-
-    print("\nKNN CONFUSION MATRIX")
-    print(knn.get_confusion_matrix())
-
-
-
-    # ==========================================
-    # 2. RANDOM FOREST
-    # ==========================================
-
-    print("\n\nRunning Random Forest Classifier...")
-    print("Performing 10-Fold Cross Validation...")
-
-    random_forest = RandomForestClassifier(
-        n_estimators=N_ESTIMATORS,
+    knn_evaluator = ClassificationEvaluator(
+        model=knn.build_model(),
+        model_name=knn.get_name(),
+        class_labels=["Low", "Moderate", "High"],
+        n_splits=10,
         random_state=42
     )
 
-    rf_results = random_forest.evaluate(
-        X,
-        y,
-        n_splits=N_SPLITS
+    knn_evaluator.evaluate(X, y)
+
+    knn_reporter = EvaluationReporter(knn_evaluator)
+    knn_reporter.display_results_per_fold()
+    knn_reporter.display_summary()
+    knn_reporter.display_confusion_matrix()
+    knn_reporter.display_classification_results()
+
+
+    # # ==========================================
+    # # 2. RANDOM FOREST
+    # # ==========================================
+
+    random_forest = RandomForestClassifier(n_estimators=100, random_state=42)
+
+    rf_evaluator = ClassificationEvaluator(
+        model=random_forest.build_model(),
+        model_name=random_forest.get_name(),
+        class_labels=["Low", "Moderate", "High"],
+        n_splits=10,
+        random_state=42
     )
 
-    if args.command == "run":
-        visualizer.display_results(random_forest.get_name(), rf_results)
-        total_results[random_forest.get_name()] = rf_results
+    rf_evaluator.evaluate(X, y)
+    
+    rf_reporter = EvaluationReporter(rf_evaluator)
+    rf_reporter.display_results_per_fold()
+    rf_reporter.display_summary()
+    rf_reporter.display_confusion_matrix()
+    rf_reporter.display_classification_results()
 
-    # Display evaluation per fold
-    print("\nRANDOM FOREST EVALUATION RESULTS PER FOLD")
-    random_forest.display_results_per_fold()
+    # # ==========================================
+    # # 3. REGULARIZED LOGISTIC REGRESSION
+    # # ==========================================
 
-    print("\nRANDOM FOREST CONFUSION MATRIX")
-    print(random_forest.get_confusion_matrix())
-
-    # ==========================================
-    # 3. REGULARIZED LOGISTIC REGRESSION
-    # ==========================================
-
-    print("\n\nRunning Regularized Logistic Regression...")
+    print("\n\nRunning Logistic Regression Classifier...")
     print("Performing 10-Fold Cross Validation...")
 
     logistic_regression = LogisticRegressionClassifier(
-        C=C_VALUE,
-        max_iter=MAX_ITER,
+        C=1.0,
+        max_iter=1000,
         random_state=42
     )
 
-    lr_results = logistic_regression.evaluate(
-        X,
-        y,
-        n_splits=N_SPLITS
+    lr_evaluator = ClassificationEvaluator(
+        model=logistic_regression.build_model(),
+        model_name=logistic_regression.get_name(),
+        class_labels=["Low", "Moderate", "High"],
+        n_splits=10,
+        random_state=42
     )
 
-    if args.command == "run":
-        visualizer.display_results(logistic_regression.get_name(), lr_results)
-        total_results[logistic_regression.get_name()] = lr_results
+    lr_evaluator.evaluate(X, y)
 
-    # Display evaluation per fold
-    print("\nLOGISTIC REGRESSION EVALUATION RESULTS PER FOLD")
-    logistic_regression.display_results_per_fold()
+    lr_reporter = EvaluationReporter(lr_evaluator)
+    lr_reporter.display_results_per_fold()
+    lr_reporter.display_summary()
+    lr_reporter.display_confusion_matrix()
+    lr_reporter.display_classification_results()
 
-    print("\nLOGISTIC REGRESSION CONFUSION MATRIX")
-    print(logistic_regression.get_confusion_matrix())
 
-    # ==========================================
-    # 4. NAIVE BAYES
-    # ==========================================
+
+    # # ==========================================
+    # # 4. NAIVE BAYES
+    # # ==========================================
 
     print("\n\nRunning Naive Bayes Classifier...")
     print("Performing 10-Fold Cross Validation...")
 
-    naive_bayes = NaiveBayesClassifier(
-        var_smoothing=1e-9
+    naive_bayes = NaiveBayesClassifier(var_smoothing=1e-9)
+
+    nb_evaluator = ClassificationEvaluator(
+        model=naive_bayes.build_model(),
+        model_name=naive_bayes.get_name(),
+        class_labels=["Low", "Moderate", "High"],
+        n_splits=10,
+        random_state=42
     )
 
-    nb_results = naive_bayes.evaluate(
-        X,
-        y,
-        n_splits=N_SPLITS
-    )
+    nb_evaluator.evaluate(X, y)
 
-    if args.command == "run":
-        visualizer.display_results(naive_bayes.get_name(), nb_results)
-        total_results[naive_bayes.get_name()] = nb_results
-
-    # Display evaluation per fold
-    print("\nNAIVE BAYES EVALUATION RESULTS PER FOLD")
-    naive_bayes.display_results_per_fold()
-
-    print("\nNAIVE BAYES CONFUSION MATRIX")
-    print(naive_bayes.get_confusion_matrix())
+    nb_reporter = EvaluationReporter(nb_evaluator)
+    nb_reporter.display_results_per_fold()
+    nb_reporter.display_summary()
+    nb_reporter.display_confusion_matrix()
+    nb_reporter.display_classification_results()
 
     # ==========================================
     # 5. SUPPORT VECTOR MACHINE
     # ==========================================
 
-    print("\n\nRunning Support Vector Machine...")
+    print("\n\nRunning SVM Classifier...")
     print("Performing 10-Fold Cross Validation...")
 
     svm = SVMClassifier(
@@ -192,26 +188,53 @@ def main():
         random_state=42
     )
 
-    svm_results = svm.evaluate(
-        X,
-        y,
-        n_splits=N_SPLITS
+    svm_evaluator = ClassificationEvaluator(
+        model=svm.build_model(),
+        model_name=svm.get_name(),
+        class_labels=["Low", "Moderate", "High"],
+        n_splits=N_SPLITS,
+        random_state=42
     )
 
-    if args.command == "run":
-        visualizer.display_results(svm.get_name(), svm_results)
-        total_results[svm.get_name()] = svm_results
+    svm_evaluator.evaluate(X, y)
 
-    # Display evaluation per fold
-    print("\nSUPPORT VECTOR MACHINE EVALUATION RESULTS PER FOLD")
-    svm.display_results_per_fold()
+    svm_reporter = EvaluationReporter(svm_evaluator)
+    svm_reporter.display_results_per_fold()
+    svm_reporter.display_summary()
+    svm_reporter.display_confusion_matrix()
+    svm_reporter.display_classification_results()
 
-    print("\nSUPPORT VECTOR MACHINE CONFUSION MATRIX")
-    print(svm.get_confusion_matrix())
 
-    # Display the comparative evaluation summary only in full run mode.
-    if args.command == "run":
-        visualizer.display_overall_result(total_results)
+    ########################################
+    # Display overall classification results
+    ########################################
+    evaluators = {
+        "KNN": knn_evaluator,
+        "Random Forest": rf_evaluator,
+        "Regularized Logistic Regression": lr_evaluator,
+        "Naive Bayes": nb_evaluator,
+        "Support Vector Machine": svm_evaluator
+    }
+
+
+    OverallReporter.display_overall_classification_results(evaluators)
+
+    ########################################
+    # Display the graphs
+    ########################################
+    visualizer = ResultsVisualizer()
+    total_results = {}
+
+    total_results = {
+        knn.get_name(): knn_evaluator.get_summary()["mean"].to_dict(),
+        random_forest.get_name(): rf_evaluator.get_summary()["mean"].to_dict(),
+        logistic_regression.get_name(): lr_evaluator.get_summary()["mean"].to_dict(),
+        naive_bayes.get_name(): nb_evaluator.get_summary()["mean"].to_dict(),
+        svm.get_name(): svm_evaluator.get_summary()["mean"].to_dict()
+    }
+
+    visualizer.display_overall_result(total_results)
+
 
 if __name__ == "__main__":
     main()
