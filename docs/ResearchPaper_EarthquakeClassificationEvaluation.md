@@ -62,11 +62,13 @@ Since this project aims to implement and evaluation ML classification algorithms
 A quantile-based approach is used to divide the dataset into three groups based on the distribution of their Impact Scores. This approach uses tertiles to establish the category boundaries based on the 33.33rd and 66.67th percentiles of the Impact Score distribution.
 
 
-**Records per Impact Score Category**
+```text
+Records per Impact Score Category
 ----------------------------------------
 High      :    6,514 records ( 38.44%)
 Moderate  :    5,380 records ( 31.75%)
 Low       :    5,050 records ( 29.80%)
+```
 
 
 To make the dataset suitable for classification, the numerical values of Impact Score will be transformed into three (3) categories: Low, Moderate, and High. The resulting attribute, named Impact Score Category, will be the new target variable that the classification algorithms will learn to predict.
@@ -110,8 +112,11 @@ CLASSIFIER PERFORMANCE RANKING
 5. Naive Bayes                        F1-Score: 90.41%
 -----------------------------------------------------------------
 
+<br />
+<img src="PerformanceSummary.png" alt="Performance Summary" width="600" />
 
-## References
+
+## Resources
 
 1. Alpaydın, Ethem. 2021. Machine Learning. Revised and updated edition. The MIT Press Essential Knowledge Ser. Cambridge, Massachusetts: The MIT Press.
 
@@ -120,3 +125,5 @@ CLASSIFIER PERFORMANCE RANKING
 3. Global Earthquake Dataset (2015-2025). n.d. Retrieved December 5, 2026. https://www.kaggle.com/datasets/gauravkumar2525/global-earthquake-dataset-2015-2025.
 
 4. U.S. Geological Survey. 2012. https://www.usgs.gov/faqs/why-are-we-having-so-many-or-so-few-earthquakes-has-naturally-occurring-earthquake-activity.
+
+5. Lagrosas, Jessie Christopher. 2026. Earthquake Classification Evaluation. GitHub. https://github.com/jlagrosas/mit102-pit-2026.

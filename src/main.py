@@ -43,18 +43,23 @@ def main():
             python main.py run
             python main.py basic_info
             python main.py cm_all
+            python main.py summary
         """,
         formatter_class=argparse.RawTextHelpFormatter
     )
 
     parser.add_argument(
         "command",
-        choices=["run", "basic_info", "cm_all"],
+        choices=["run", "basic_info", "cm_all", "summary"],
+        help=(
+            "'run' executes all classifiers and displays evaluation results;\n"
+            "'basic_info' displays dataset information only;\n"
+            "'cm_all' displays all confusion matrices;\n"
+            "'summary' displays overall classification results and graph only."
+        )
     )
 
     args = parser.parse_args()
-
-
 
     # Load and prepare dataset using the DataPreparation class
     data_preparation = DataPreparation(DATASET_PATH)
@@ -65,8 +70,6 @@ def main():
     # Display dataset information only when basic_info is requested.
     if args.command == "basic_info":
         return
-
-
 
 
 
@@ -90,15 +93,22 @@ def main():
     knn_evaluator.evaluate(X, y)
 
     knn_reporter = EvaluationReporter(knn_evaluator)
-    knn_reporter.display_results_per_fold()
-    knn_reporter.display_summary()
-    knn_reporter.display_confusion_matrix()
-    knn_reporter.display_classification_results()
+    if args.command == "run":
+        knn_reporter.display_results_per_fold()
+        knn_reporter.display_summary()
+        knn_reporter.display_confusion_matrix()
+        knn_reporter.display_classification_results()
+    elif args.command == "cm_all":
+        knn_reporter.display_confusion_matrix()
 
 
     # # ==========================================
     # # 2. RANDOM FOREST
     # # ==========================================
+
+
+    print("\n\nRunning Random Forest Classifier...")
+    print("Performing 10-Fold Cross Validation...")
 
     random_forest = RandomForestClassifier(n_estimators=100, random_state=42)
 
@@ -113,10 +123,13 @@ def main():
     rf_evaluator.evaluate(X, y)
     
     rf_reporter = EvaluationReporter(rf_evaluator)
-    rf_reporter.display_results_per_fold()
-    rf_reporter.display_summary()
-    rf_reporter.display_confusion_matrix()
-    rf_reporter.display_classification_results()
+    if args.command == "run":
+        rf_reporter.display_results_per_fold()
+        rf_reporter.display_summary()
+        rf_reporter.display_confusion_matrix()
+        rf_reporter.display_classification_results()
+    elif args.command == "cm_all":
+        rf_reporter.display_confusion_matrix()
 
     # # ==========================================
     # # 3. REGULARIZED LOGISTIC REGRESSION
@@ -142,10 +155,13 @@ def main():
     lr_evaluator.evaluate(X, y)
 
     lr_reporter = EvaluationReporter(lr_evaluator)
-    lr_reporter.display_results_per_fold()
-    lr_reporter.display_summary()
-    lr_reporter.display_confusion_matrix()
-    lr_reporter.display_classification_results()
+    if args.command == "run":
+        lr_reporter.display_results_per_fold()
+        lr_reporter.display_summary()
+        lr_reporter.display_confusion_matrix()
+        lr_reporter.display_classification_results()
+    elif args.command == "cm_all":
+        lr_reporter.display_confusion_matrix()
 
 
 
@@ -169,10 +185,13 @@ def main():
     nb_evaluator.evaluate(X, y)
 
     nb_reporter = EvaluationReporter(nb_evaluator)
-    nb_reporter.display_results_per_fold()
-    nb_reporter.display_summary()
-    nb_reporter.display_confusion_matrix()
-    nb_reporter.display_classification_results()
+    if args.command == "run":
+        nb_reporter.display_results_per_fold()
+        nb_reporter.display_summary()
+        nb_reporter.display_confusion_matrix()
+        nb_reporter.display_classification_results()
+    elif args.command == "cm_all":
+        nb_reporter.display_confusion_matrix()
 
     # ==========================================
     # 5. SUPPORT VECTOR MACHINE
@@ -199,10 +218,13 @@ def main():
     svm_evaluator.evaluate(X, y)
 
     svm_reporter = EvaluationReporter(svm_evaluator)
-    svm_reporter.display_results_per_fold()
-    svm_reporter.display_summary()
-    svm_reporter.display_confusion_matrix()
-    svm_reporter.display_classification_results()
+    if args.command == "run":
+        svm_reporter.display_results_per_fold()
+        svm_reporter.display_summary()
+        svm_reporter.display_confusion_matrix()
+        svm_reporter.display_classification_results()
+    elif args.command == "cm_all":
+        svm_reporter.display_confusion_matrix()
 
 
     ########################################
@@ -217,23 +239,23 @@ def main():
     }
 
 
-    OverallReporter.display_overall_classification_results(evaluators)
+    if args.command in ("run", "summary"):
+        OverallReporter.display_overall_classification_results(evaluators)
 
     ########################################
     # Display the graphs
     ########################################
-    visualizer = ResultsVisualizer()
-    total_results = {}
-
-    total_results = {
+    if args.command in ("run", "summary"):
+        visualizer = ResultsVisualizer()
+        total_results = {
         knn.get_name(): knn_evaluator.get_summary()["mean"].to_dict(),
         random_forest.get_name(): rf_evaluator.get_summary()["mean"].to_dict(),
         logistic_regression.get_name(): lr_evaluator.get_summary()["mean"].to_dict(),
         naive_bayes.get_name(): nb_evaluator.get_summary()["mean"].to_dict(),
-        svm.get_name(): svm_evaluator.get_summary()["mean"].to_dict()
-    }
+            svm.get_name(): svm_evaluator.get_summary()["mean"].to_dict()
+        }
 
-    visualizer.display_overall_result(total_results)
+        visualizer.display_overall_result(total_results)
 
 
 if __name__ == "__main__":
