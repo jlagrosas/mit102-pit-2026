@@ -11,6 +11,7 @@ class NaiveBayesClassifier(BaseClassifier):
     """
 
     def __init__(self, var_smoothing=1e-9):
+        
         if not isinstance(var_smoothing, (int, float)) or isinstance(var_smoothing, bool):
             raise TypeError("var_smoothing must be a numeric value.")
 

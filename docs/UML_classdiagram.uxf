@@ -1,0 +1,805 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<diagram program="umlet" version="15.1">
+  <zoom_level>4</zoom_level>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>156</x>
+      <y>200</y>
+      <w>92</w>
+      <h>36</h>
+    </coordinates>
+    <panel_attributes>&lt;&lt;stdlib&gt;&gt;
+pathlib.Path
+--
++exists() : bool
++mkdir(parents, exist_ok)
+
+bg=#FFFF99</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>156</x>
+      <y>260</y>
+      <w>92</w>
+      <h>56</h>
+    </coordinates>
+    <panel_attributes>&lt;&lt;library&gt;&gt;
+pandas
+--
++read_csv()
++qcut()
++DataFrame
++Series
+
+bg=#FFFF99</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>156</x>
+      <y>340</y>
+      <w>92</w>
+      <h>44</h>
+    </coordinates>
+    <panel_attributes>&lt;&lt;library&gt;&gt;
+numpy
+--
++mean()
++asarray()
+
+bg=#FFFF99</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>292</x>
+      <y>200</y>
+      <w>172</w>
+      <h>148</h>
+    </coordinates>
+    <panel_attributes>DataPreparation
+--
++Path dataset_path
++list feature_columns
++str target_column
++str source_target_column
++list class_labels
++DataFrame dataset
++DataFrame X
++Series y
++ndarray tertile_edges
+--
++__init__(dataset_path, feature_columns=None)
++load_dataset() : DataFrame
++create_target_variable(df=None) : DataFrame
++display_tertile_boundaries()
++prepare_data(df=None) : tuple
++display_dataset_info()
++get_features() : DataFrame
++get_target() : Series</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>520</x>
+      <y>200</y>
+      <w>192</w>
+      <h>88</h>
+    </coordinates>
+    <panel_attributes>EvaluationReporter
+--
++ClassificationEvaluator evaluator
++str model_name
+--
++__init__(evaluator)
++display_results_per_fold() : DataFrame
++display_summary() : DataFrame
++display_confusion_matrix() : DataFrame
++export_results(output_dir, filename) : dict
++display_classification_results()</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>760</x>
+      <y>200</y>
+      <w>212</w>
+      <h>124</h>
+    </coordinates>
+    <panel_attributes>OverallReporter
+--
+_+dict METRIC_LABELS_
++ClassificationEvaluator evaluator
+--
++__init__(evaluator)
++display_classification_results() : dict
++display_results_per_fold() : DataFrame
++display_summary() : DataFrame
++display_confusion_matrix() : DataFrame
+_+display_overall_classification_results(evaluators) : tuple_
+_#_extract_mean_metrics(summary) : dict_
++export_results(output_dir, filename) : dict</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>1012</x>
+      <y>200</y>
+      <w>168</w>
+      <h>68</h>
+    </coordinates>
+    <panel_attributes>ResultsVisualizer
+--
+_+dict METRICS_
+--
++display_results(classifier_name, results)
++display_overall_result(all_results)</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>1040</x>
+      <y>316</y>
+      <w>112</w>
+      <h>44</h>
+    </coordinates>
+    <panel_attributes>&lt;&lt;library&gt;&gt;
+matplotlib.pyplot
+--
++tight_layout()
++show()
+
+bg=#FFFF99</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>516</x>
+      <y>392</y>
+      <w>200</w>
+      <h>164</h>
+    </coordinates>
+    <panel_attributes>ClassificationEvaluator
+--
++str model_name
++Estimator model
++list class_labels
++int n_splits
++int random_state
++list fold_results
++dict results
++ndarray confusion_matrix
++DataFrame summary
+--
++__init__(model, model_name, class_labels, n_splits=10, random_state=42)
++evaluate(X, y) : dict
++calculate_metrics(y_true, y_pred) : dict
++calculate_specificity(cm) : float
++calculate_summary()
++get_fold_results() : DataFrame
++get_overall_results() : dict
++get_summary() : DataFrame
++get_confusion_matrix() : DataFrame
++get_model_name() : str</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>788</x>
+      <y>392</y>
+      <w>140</w>
+      <h>44</h>
+    </coordinates>
+    <panel_attributes>&lt;&lt;sklearn.model_selection&gt;&gt;
+StratifiedKFold
+--
++split(X, y)
+bg=#FFFF99</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>788</x>
+      <y>460</y>
+      <w>164</w>
+      <h>92</h>
+    </coordinates>
+    <panel_attributes>&lt;&lt;scikit-learn&gt;&gt;
+sklearn.base / metrics / utils
+--
++clone(estimator)
++accuracy_score(y_true, y_pred)
++precision_score(...)
++recall_score(...)
++f1_score(...)
++confusion_matrix(...)
++_safe_indexing(X, indices)
+
+bg=#FFFF99</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>404</x>
+      <y>636</y>
+      <w>80</w>
+      <h>36</h>
+    </coordinates>
+    <panel_attributes>&lt;&lt;abc&gt;&gt;
+ABC
+bg=#FFFF99</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>536</x>
+      <y>604</y>
+      <w>160</w>
+      <h>108</h>
+    </coordinates>
+    <panel_attributes>&lt;&lt;abstract&gt;&gt;
+/BaseClassifier/
+--
++str name
+#bool _is_trained
++Estimator model
+--
++__init__(name)
+/+build_model() : Estimator/
++get_model() : Estimator
++get_name() : str
++train(X, y) : BaseClassifier
++predict(X) : array
++__str__() : str</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>800</x>
+      <y>620</y>
+      <w>128</w>
+      <h>56</h>
+    </coordinates>
+    <panel_attributes>&lt;&lt;sklearn.pipeline&gt;&gt;
+Pipeline
+--
++steps : list
+--
++fit(X, y)
++predict(X)
+bg=#FFFF99</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>972</x>
+      <y>628</y>
+      <w>140</w>
+      <h>40</h>
+    </coordinates>
+    <panel_attributes>&lt;&lt;sklearn.preprocessing&gt;&gt;
+StandardScaler
+bg=#FFFF99</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>164</x>
+      <y>776</y>
+      <w>168</w>
+      <h>84</h>
+    </coordinates>
+    <panel_attributes>RandomForestClassifier
+--
++int n_estimators
++int random_state
+--
++__init__(n_estimators=100, random_state=42)
++build_model() : SKRandomForestClassifier
++train(X, y)
++predict(X) : array</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>364</x>
+      <y>776</y>
+      <w>160</w>
+      <h>88</h>
+    </coordinates>
+    <panel_attributes>NaiveBayesClassifier
+--
+#float _var_smoothing
++float var_smoothing {property}
+--
++__init__(var_smoothing=1e-9)
++build_model() : GaussianNB
++train(X, y)
++predict(X) : array</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>556</x>
+      <y>776</y>
+      <w>148</w>
+      <h>76</h>
+    </coordinates>
+    <panel_attributes>KNNClassifier
+--
+#int _k
+--
++__init__(k=5)
++build_model() : Pipeline
++train(X, y)
++predict(X) : array</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>736</x>
+      <y>776</y>
+      <w>176</w>
+      <h>92</h>
+    </coordinates>
+    <panel_attributes>LogisticRegressionClassifier
+--
++float C
++int max_iter
++int random_state
+--
++__init__(C=1.0, max_iter=1000, random_state=42)
++build_model() : Pipeline
++train(X, y)
++predict(X) : array</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>944</x>
+      <y>776</y>
+      <w>168</w>
+      <h>100</h>
+    </coordinates>
+    <panel_attributes>SVMClassifier
+--
++float C
++str kernel
++str gamma
++int random_state
+--
++__init__(C=1.0, kernel="rbf", gamma="scale", random_state=42)
++build_model() : Pipeline
++train(X, y)
++predict(X) : array</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>164</x>
+      <y>928</y>
+      <w>168</w>
+      <h>40</h>
+    </coordinates>
+    <panel_attributes>&lt;&lt;sklearn.ensemble&gt;&gt;
+SKRandomForestClassifier
+bg=#FFFF99</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>364</x>
+      <y>928</y>
+      <w>160</w>
+      <h>40</h>
+    </coordinates>
+    <panel_attributes>&lt;&lt;sklearn.naive_bayes&gt;&gt;
+GaussianNB
+bg=#FFFF99</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>556</x>
+      <y>928</y>
+      <w>148</w>
+      <h>40</h>
+    </coordinates>
+    <panel_attributes>&lt;&lt;sklearn.neighbors&gt;&gt;
+KNeighborsClassifier
+bg=#FFFF99</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>736</x>
+      <y>928</y>
+      <w>176</w>
+      <h>40</h>
+    </coordinates>
+    <panel_attributes>&lt;&lt;sklearn.linear_model&gt;&gt;
+LogisticRegression
+bg=#FFFF99</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>944</x>
+      <y>928</y>
+      <w>168</w>
+      <h>40</h>
+    </coordinates>
+    <panel_attributes>&lt;&lt;sklearn.svm&gt;&gt;
+SVC
+bg=#FFFF99</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>480</x>
+      <y>648</y>
+      <w>64</w>
+      <h>12</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;&lt;-</panel_attributes>
+    <additional_attributes>10.0;10.0;140.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>244</x>
+      <y>708</y>
+      <w>332</w>
+      <h>76</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;&lt;-</panel_attributes>
+    <additional_attributes>810.0;10.0;10.0;170.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>440</x>
+      <y>708</y>
+      <w>160</w>
+      <h>76</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;&lt;-</panel_attributes>
+    <additional_attributes>380.0;10.0;10.0;170.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>612</x>
+      <y>708</y>
+      <w>28</w>
+      <h>76</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;&lt;-</panel_attributes>
+    <additional_attributes>10.0;10.0;50.0;170.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>636</x>
+      <y>708</y>
+      <w>196</w>
+      <h>76</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;&lt;-</panel_attributes>
+    <additional_attributes>10.0;10.0;470.0;170.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>664</x>
+      <y>708</y>
+      <w>372</w>
+      <h>76</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;&lt;-</panel_attributes>
+    <additional_attributes>10.0;10.0;910.0;170.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>244</x>
+      <y>856</y>
+      <w>28</w>
+      <h>80</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;.
+builds</panel_attributes>
+    <additional_attributes>10.0;180.0;10.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>440</x>
+      <y>860</y>
+      <w>28</w>
+      <h>76</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;.
+builds</panel_attributes>
+    <additional_attributes>10.0;170.0;10.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>624</x>
+      <y>848</y>
+      <w>28</w>
+      <h>88</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;.
+wraps</panel_attributes>
+    <additional_attributes>15.0;200.0;15.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>820</x>
+      <y>864</y>
+      <w>28</w>
+      <h>72</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;.
+wraps</panel_attributes>
+    <additional_attributes>10.0;160.0;10.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>1024</x>
+      <y>872</y>
+      <w>28</w>
+      <h>64</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;.
+wraps</panel_attributes>
+    <additional_attributes>10.0;140.0;10.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>676</x>
+      <y>672</y>
+      <w>148</w>
+      <h>112</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;.
+builds</panel_attributes>
+    <additional_attributes>350.0;10.0;10.0;260.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>820</x>
+      <y>672</y>
+      <w>52</w>
+      <h>112</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;.
+builds</panel_attributes>
+    <additional_attributes>110.0;10.0;10.0;260.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>896</x>
+      <y>672</y>
+      <w>116</w>
+      <h>112</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;.
+builds</panel_attributes>
+    <additional_attributes>10.0;10.0;270.0;260.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>924</x>
+      <y>640</y>
+      <w>56</w>
+      <h>16</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;&lt;&lt;&lt;-
+step</panel_attributes>
+    <additional_attributes>10.0;20.0;120.0;20.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>612</x>
+      <y>552</y>
+      <w>56</w>
+      <h>60</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;-
+evaluates model</panel_attributes>
+    <additional_attributes>10.0;130.0;10.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>712</x>
+      <y>536</y>
+      <w>96</w>
+      <h>92</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;.
+clones &amp; fits</panel_attributes>
+    <additional_attributes>220.0;210.0;10.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>712</x>
+      <y>404</y>
+      <w>84</w>
+      <h>20</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;.
+splits folds</panel_attributes>
+    <additional_attributes>190.0;25.0;10.0;25.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>712</x>
+      <y>488</y>
+      <w>84</w>
+      <h>20</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;.
+clones &amp; scores</panel_attributes>
+    <additional_attributes>190.0;25.0;10.0;25.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>612</x>
+      <y>284</y>
+      <w>52</w>
+      <h>116</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;-
+formats results</panel_attributes>
+    <additional_attributes>10.0;270.0;10.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>712</x>
+      <y>320</y>
+      <w>88</w>
+      <h>80</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;-
+compares &amp; ranks</panel_attributes>
+    <additional_attributes>10.0;180.0;140.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>432</x>
+      <y>344</y>
+      <w>92</w>
+      <h>64</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;.
+supplies X, y</panel_attributes>
+    <additional_attributes>210.0;140.0;10.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>244</x>
+      <y>208</y>
+      <w>56</w>
+      <h>20</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;.
+uses</panel_attributes>
+    <additional_attributes>10.0;25.0;120.0;25.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>196</x>
+      <y>168</y>
+      <w>428</w>
+      <h>40</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;.
+exports CSVs</panel_attributes>
+    <additional_attributes>10.0;80.0;10.0;20.0;1050.0;20.0;1050.0;80.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>172</x>
+      <y>156</y>
+      <w>700</w>
+      <h>52</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;.
+exports CSVs</panel_attributes>
+    <additional_attributes>10.0;110.0;10.0;20.0;1730.0;20.0;1730.0;110.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>244</x>
+      <y>272</y>
+      <w>56</w>
+      <h>20</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;.
+uses</panel_attributes>
+    <additional_attributes>10.0;25.0;120.0;25.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>212</x>
+      <y>312</y>
+      <w>312</w>
+      <h>112</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;.
+uses</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;260.0;760.0;260.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>244</x>
+      <y>356</y>
+      <w>280</w>
+      <h>92</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;.
+uses</panel_attributes>
+    <additional_attributes>10.0;15.0;340.0;15.0;340.0;210.0;680.0;210.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>1092</x>
+      <y>264</y>
+      <w>40</w>
+      <h>60</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;.
+plots chart</panel_attributes>
+    <additional_attributes>10.0;130.0;10.0;10.0</additional_attributes>
+  </element>
+</diagram>
