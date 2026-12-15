@@ -1,5 +1,7 @@
 # Comparative Performance Evaluation of Five Machine Learning Classification Algorithms for Classifying Earthquake Dataset
 
+
+
 ## 1. Background and Raionale
 
 Machine learning (ML) is a branch of artificial intelligence (AI) that enables computer systems to learn from examples and past experiences by identifying patterns and relationships in datasets (Alpaydın 2021). Various ML algorithms are available, each uses different learning approaches which affects their effectiveness depending on the characteristics of the input dataset.
@@ -12,8 +14,9 @@ This project focuses on the implementation and comparative evaluation of five ma
 
 ### The Dataset: Global Earthquake Dataset (2015-2025)
 
-This particular dataset was selected because earthquakes are not just natural occurrences; they pose threat to human lives, livelihood and infrastructures. According U.S. Geological Survey (U.S. Geological Survey 2012) there are approximately 55 earthquakes around the globe daily. Understanding the potential impact of earthquakes is important in supporting disaster preparedness, risk assessment, and decision-making.
+This particular dataset was selected because of its relevance. Earthquakes are not just natural occurrences; they pose threat to human lives, livelihood and infrastructures. According U.S. Geological Survey (U.S. Geological Survey 2012) there are approximately 55 earthquakes around the globe daily. Understanding the potential impact of earthquakes is important in supporting disaster preparedness, risk assessment, and decision-making.
 
+Another reason for selecting this dataset is its characteristics. It has a defined, usable predictors, with no missing or duplicate rows. Also, the dataset is a medium-sized dataset with a little over 16,000 rows, which is sufficient to train the classification models.
 
 
 ## Methods
@@ -26,8 +29,12 @@ Initial data quality assessment reveals the following information of the dataset
 | --                    | --                |
 | Total records         | 16,944            |
 | Missing Values        | 0                 |
-| Columns / Attributes  | 0                 |
+| Columns / Attributes  | 9                 |
 | Duplicate Rows        | 0                 |
+| Date Coverage         | Mar 19, 2015 to Mar 15, 2025 |
+| Impact Score Range    | 385 - 2,910       |
+| Earthquake Magnitude Range | 4.0 - 9.0 |
+| Depth (km) Range |
 
 
 ---

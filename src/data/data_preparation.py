@@ -10,6 +10,7 @@ class DataPreparation:
     """
 
     def __init__(self, dataset_path, feature_columns=None):
+        
         self.dataset_path = Path(dataset_path)
 
         self.feature_columns = feature_columns or [
@@ -91,15 +92,15 @@ class DataPreparation:
         print("\nImpact Score Tertile Boundaries")
         print("-" * 40)
         print(
-            f"Low:      {self.tertile_edges[0]:.1f} to "
+            f"Low       : {self.tertile_edges[0]:.1f} to "
             f"{self.tertile_edges[1]:.1f}"
         )
         print(
-            f"Moderate: {self.tertile_edges[1]:.1f} to "
+            f"Moderate  : {self.tertile_edges[1]:.1f} to "
             f"{self.tertile_edges[2]:.1f}"
         )
         print(
-            f"High:     {self.tertile_edges[2]:.1f} to "
+            f"High      : {self.tertile_edges[2]:.1f} to "
             f"{self.tertile_edges[3]:.1f}"
         )
 
@@ -145,9 +146,9 @@ class DataPreparation:
 
         print("\nDataset Information")
         print("-" * 40)
-        print(f"Total valid records: {len(self.X)}")
-        print(f"Features: {len(self.feature_columns)}")
-        print(f"Target classes: {self.y.nunique()}")
+        print(f"Total valid records  : {len(self.X)}")
+        print(f"Features             : {len(self.feature_columns)}")
+        print(f"Target classes       : {self.y.nunique()}")
 
         print("\nRecords per Impact Score Category")
         print("-" * 60)
@@ -167,6 +168,13 @@ class DataPreparation:
                 f"({percentage:>6.2f}%)"
             )
 
+        # display data coverage
+        print("\n")
+        print("-" * 50)
+        dates = pd.to_datetime(self.dataset["Date"], format="%Y-%m-%d")
+        impact_scores = self.dataset["Impact Score"]
+        print(f"Date coverage       : {dates.min():%Y-%m-%d} to {dates.max():%Y-%m-%d}")
+        print(f"Impact Score range  : {impact_scores.min():,} to {impact_scores.max():,}")
 
 
     def get_features(self):

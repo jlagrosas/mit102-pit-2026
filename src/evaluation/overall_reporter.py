@@ -146,7 +146,7 @@ class OverallReporter:
             kind="stable"
         )
 
-        print("\n" + "=" * 90)
+        print("\n" + "=" * 95)
         print("OVERALL CLASSIFICATION RESULTS")
         print("=" * 90)
 
