@@ -370,6 +370,7 @@ Highest F1-Score : Random Forest (94.51%)
 <img src="PerformanceSummary.png" alt="Performance Summary" width="600" />
 
 
+The bar chart compares how the five machine learning algorithms classify the dataset into Low, Moderate, and High Impact Score categories. Each group shows the algorithm’s average accuracy, precision, recall, specificity, sensitivity, and F1-score across 10 cross-validation folds. Random Forest led on all reported metrics. K-Nearest Neighbors followed closely, followed by Support Vector Machine, Logistic Regression, and Naïve Bayes. All five models achieved over 90% accuracy, with Random Forest showing the strongest overall performance on this dataset.
 
 ### 3.4. Confusion Matrix of the Best Classifier
 
