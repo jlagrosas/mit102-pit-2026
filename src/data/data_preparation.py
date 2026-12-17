@@ -35,12 +35,16 @@ class DataPreparation:
         """
         Load the CSV dataset specified during initialization.
         """
+
         if not self.dataset_path.exists():
+            
             raise FileNotFoundError(
+                
                 f"Dataset not found: {self.dataset_path}"
             )
 
         self.dataset = pd.read_csv(self.dataset_path)
+        
         return self.dataset
 
 
@@ -54,8 +58,11 @@ class DataPreparation:
         """
 
         if df is None:
+        
             if self.dataset is None:
+        
                 raise ValueError(
+        
                     "No dataset loaded. Call load_dataset() first."
                 )
             df = self.dataset
@@ -84,7 +91,9 @@ class DataPreparation:
         """
         
         if self.tertile_edges is None:
+        
             raise ValueError(
+        
                 "Tertile boundaries are unavailable. "
                 "Call create_target_variable() first."
             )
@@ -113,7 +122,9 @@ class DataPreparation:
         """
         
         if df is None:
+        
             if self.dataset is None:
+        
                 self.load_dataset()
             df = self.dataset
 
@@ -140,7 +151,9 @@ class DataPreparation:
         """
         
         if self.X is None or self.y is None:
+        
             raise ValueError(
+        
                 "Data has not been prepared. Call prepare_data() first."
             )
 
@@ -159,11 +172,15 @@ class DataPreparation:
         )
 
         for category, count in category_counts.items():
+        
             percentage = (
+        
                 (count / len(self.y)) * 100
                 if len(self.y) else 0
             )
+        
             print(
+        
                 f"{category:<10}: {count:>8,} records "
                 f"({percentage:>6.2f}%)"
             )
@@ -173,8 +190,12 @@ class DataPreparation:
         print("-" * 50)
         dates = pd.to_datetime(self.dataset["Date"], format="%Y-%m-%d")
         impact_scores = self.dataset["Impact Score"]
+        depth = self.dataset["Depth (km)"]
         print(f"Date coverage       : {dates.min():%Y-%m-%d} to {dates.max():%Y-%m-%d}")
         print(f"Impact Score range  : {impact_scores.min():,} to {impact_scores.max():,}")
+        print(f"Depth (km) Range    : {depth.min():,} to {depth.max():,}")
+    
+        print("--"*40)
 
 
     def get_features(self):

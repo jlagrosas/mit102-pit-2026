@@ -1,261 +1,122 @@
-from pathlib import Path
 import argparse
+from contextlib import redirect_stdout
+from io import StringIO
+from pathlib import Path
 
 from classifiers.knn_classifier import KNNClassifier
-from classifiers.random_forest_classifier import RandomForestClassifier
 from classifiers.logistic_regression_classifier import LogisticRegressionClassifier
 from classifiers.naive_bayes_classifier import NaiveBayesClassifier
+from classifiers.random_forest_classifier import RandomForestClassifier
 from classifiers.svm_classifier import SVMClassifier
 from data.data_preparation import DataPreparation
-
 from evaluation.classification_evaluator import ClassificationEvaluator
-
 from evaluation.evaluation_reporter import EvaluationReporter
-from evaluation.overall_reporter import OverallReporter
 from visualizers.results_visualizer import ResultsVisualizer
 
 
-# Configuration
 BASE_DIR = Path(__file__).resolve().parent
 DATASET_PATH = BASE_DIR.parent / "data" / "raw" / "earthquake_dataset.csv"
 
-## TODO: explain
-K_VALUE = 5
-N_ESTIMATORS = 100
+CLASS_LABELS = ["Low", "Moderate", "High"]
 N_SPLITS = 10
+RANDOM_STATE = 42
 
-## TODO: explain
+# for knn, K_VALUE is the number of nearest neihbors
+K_VALUE = 5
+
+
+# N_ESTIMATORS is the number of decision trees to build
+N_ESTIMATORS = 100
+
+# C_VALUE controls the strength (logistic regression)
 C_VALUE = 1.0
-MAX_ITER = 1000
 
-## TODO: explain
+MAX_ITER = 1000
 SVM_C = 1.0
 SVM_KERNEL = "rbf"
 SVM_GAMMA = "scale"
 
-def main():
 
-    # Getting input from args
+def main():
     parser = argparse.ArgumentParser(
         description="Earthquake Impact Classification System",
-        epilog="""
-            Examples:
-            python main.py run
-            python main.py basic_info
-            python main.py cm_all
-            python main.py summary
-        """,
-        formatter_class=argparse.RawTextHelpFormatter
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Commands:\n"
+            "  run         Show detailed reports for all classifiers and a comparison chart.\n"
+            "  basic_info  Show dataset information and impact score boundaries.\n"
+            "  cm_all      Show each classifier's confusion matrix.\n"
+            "  summary     Show the overall comparison and chart."
+        ),
     )
+    parser.add_argument("command", choices=("run", "basic_info", "cm_all", "summary"))
+    command = parser.parse_args().command
 
-    parser.add_argument(
-        "command",
-        choices=["run", "basic_info", "cm_all", "summary"],
-        help=(
-            "'run' executes all classifiers and displays evaluation results;\n"
-            "'basic_info' displays dataset information only;\n"
-            "'cm_all' displays all confusion matrices;\n"
-            "'summary' displays overall classification results and graph only."
-        )
-    )
 
-    args = parser.parse_args()
-
-    # Load and prepare dataset using the DataPreparation class
+    # Load the dataset (earthquake CSV)
     data_preparation = DataPreparation(DATASET_PATH)
-    data_preparation.load_dataset()
-    
-    X, y = data_preparation.prepare_data()
 
-    # Display dataset information only when basic_info is requested.
-    if args.command == "basic_info":
+    if command == "basic_info":
+        data_preparation.prepare_data()
         return
 
+    # prepare_data() also prints the dataset information used by basic_info.
+    with redirect_stdout(StringIO()):
+        X, y = data_preparation.prepare_data()
 
-
-    # ==========================================
-    # 1. K-NEAREST NEIGHBORS
-    # ==========================================
-
-    print("\n\nRunning KNN Classifier...")
-    print("Performing 10-Fold Cross Validation...")
-
-    knn = KNNClassifier(k=K_VALUE)  
-
-    knn_evaluator = ClassificationEvaluator(
-        model=knn.build_model(),
-        model_name=knn.get_name(),
-        class_labels=["Low", "Moderate", "High"],
-        n_splits=10,
-        random_state=42
+    classifiers = (
+        KNNClassifier(k=K_VALUE),
+        RandomForestClassifier(
+            n_estimators=N_ESTIMATORS,
+            random_state=RANDOM_STATE,
+        ),
+        LogisticRegressionClassifier(
+            C=C_VALUE,
+            max_iter=MAX_ITER,
+            random_state=RANDOM_STATE,
+        ),
+        NaiveBayesClassifier(var_smoothing=1e-9),
+        SVMClassifier(
+            C=SVM_C,
+            kernel=SVM_KERNEL,
+            gamma=SVM_GAMMA,
+            random_state=RANDOM_STATE,
+        ),
     )
 
-    knn_evaluator.evaluate(X, y)
+    if command == "run":
+        print(f"Classifier Evaluation ({N_SPLITS}-Fold Cross-Validation)")
+    elif command == "cm_all":
+        print(f"Confusion Matrices ({N_SPLITS}-Fold Cross-Validation)")
 
-    knn_reporter = EvaluationReporter(knn_evaluator)
-    if args.command == "run":
-        knn_reporter.display_results_per_fold()
-        knn_reporter.display_summary()
-        knn_reporter.display_confusion_matrix()
-        knn_reporter.display_classification_results()
-    elif args.command == "cm_all":
-        knn_reporter.display_confusion_matrix()
+    overall_results = {}
 
+    for classifier in classifiers:
+        model_name = classifier.get_name()
+        evaluator = ClassificationEvaluator(
+            model=classifier.build_model(),
+            model_name=model_name,
+            class_labels=CLASS_LABELS,
+            n_splits=N_SPLITS,
+            random_state=RANDOM_STATE,
+        )
+        evaluator.evaluate(X, y)
 
-    # # ==========================================
-    # # 2. RANDOM FOREST
-    # # ==========================================
+        if command == "run":
+            reporter = EvaluationReporter(evaluator)
+            reporter.display_results_per_fold()
+            reporter.display_summary()
+            reporter.display_confusion_matrix()
+            reporter.display_classification_results()
+        elif command == "cm_all":
+            EvaluationReporter(evaluator).display_confusion_matrix()
 
+        if command in ("run", "summary"):
+            overall_results[model_name] = evaluator.get_summary()["mean"].to_dict()
 
-    print("\n\nRunning Random Forest Classifier...")
-    print("Performing 10-Fold Cross Validation...")
-
-    random_forest = RandomForestClassifier(n_estimators=100, random_state=42)
-
-    rf_evaluator = ClassificationEvaluator(
-        model=random_forest.build_model(),
-        model_name=random_forest.get_name(),
-        class_labels=["Low", "Moderate", "High"],
-        n_splits=10,
-        random_state=42
-    )
-
-    rf_evaluator.evaluate(X, y)
-    
-    rf_reporter = EvaluationReporter(rf_evaluator)
-    if args.command == "run":
-        rf_reporter.display_results_per_fold()
-        rf_reporter.display_summary()
-        rf_reporter.display_confusion_matrix()
-        rf_reporter.display_classification_results()
-    elif args.command == "cm_all":
-        rf_reporter.display_confusion_matrix()
-
-    # # ==========================================
-    # # 3. REGULARIZED LOGISTIC REGRESSION
-    # # ==========================================
-
-    print("\n\nRunning Logistic Regression Classifier...")
-    print("Performing 10-Fold Cross Validation...")
-
-    logistic_regression = LogisticRegressionClassifier(
-        C=1.0,
-        max_iter=1000,
-        random_state=42
-    )
-
-    lr_evaluator = ClassificationEvaluator(
-        model=logistic_regression.build_model(),
-        model_name=logistic_regression.get_name(),
-        class_labels=["Low", "Moderate", "High"],
-        n_splits=10,
-        random_state=42
-    )
-
-    lr_evaluator.evaluate(X, y)
-
-    lr_reporter = EvaluationReporter(lr_evaluator)
-    if args.command == "run":
-        lr_reporter.display_results_per_fold()
-        lr_reporter.display_summary()
-        lr_reporter.display_confusion_matrix()
-        lr_reporter.display_classification_results()
-    elif args.command == "cm_all":
-        lr_reporter.display_confusion_matrix()
-
-
-
-    # # ==========================================
-    # # 4. NAIVE BAYES
-    # # ==========================================
-
-    print("\n\nRunning Naive Bayes Classifier...")
-    print("Performing 10-Fold Cross Validation...")
-
-    naive_bayes = NaiveBayesClassifier(var_smoothing=1e-9)
-
-    nb_evaluator = ClassificationEvaluator(
-        model=naive_bayes.build_model(),
-        model_name=naive_bayes.get_name(),
-        class_labels=["Low", "Moderate", "High"],
-        n_splits=10,
-        random_state=42
-    )
-
-    nb_evaluator.evaluate(X, y)
-
-    nb_reporter = EvaluationReporter(nb_evaluator)
-    if args.command == "run":
-        nb_reporter.display_results_per_fold()
-        nb_reporter.display_summary()
-        nb_reporter.display_confusion_matrix()
-        nb_reporter.display_classification_results()
-    elif args.command == "cm_all":
-        nb_reporter.display_confusion_matrix()
-
-    # ==========================================
-    # 5. SUPPORT VECTOR MACHINE
-    # ==========================================
-
-    print("\n\nRunning SVM Classifier...")
-    print("Performing 10-Fold Cross Validation...")
-
-    svm = SVMClassifier(
-        C=SVM_C,
-        kernel=SVM_KERNEL,
-        gamma=SVM_GAMMA,
-        random_state=42
-    )
-
-    svm_evaluator = ClassificationEvaluator(
-        model=svm.build_model(),
-        model_name=svm.get_name(),
-        class_labels=["Low", "Moderate", "High"],
-        n_splits=N_SPLITS,
-        random_state=42
-    )
-
-    svm_evaluator.evaluate(X, y)
-
-    svm_reporter = EvaluationReporter(svm_evaluator)
-    if args.command == "run":
-        svm_reporter.display_results_per_fold()
-        svm_reporter.display_summary()
-        svm_reporter.display_confusion_matrix()
-        svm_reporter.display_classification_results()
-    elif args.command == "cm_all":
-        svm_reporter.display_confusion_matrix()
-
-
-    ########################################
-    # Display overall classification results
-    ########################################
-    evaluators = {
-        "KNN": knn_evaluator,
-        "Random Forest": rf_evaluator,
-        "Regularized Logistic Regression": lr_evaluator,
-        "Naive Bayes": nb_evaluator,
-        "Support Vector Machine": svm_evaluator
-    }
-
-
-    if args.command in ("run", "summary"):
-        OverallReporter.display_overall_classification_results(evaluators)
-
-    ########################################
-    # Display the graphs
-    ########################################
-    if args.command in ("run", "summary"):
-        visualizer = ResultsVisualizer()
-        total_results = {
-        knn.get_name(): knn_evaluator.get_summary()["mean"].to_dict(),
-        random_forest.get_name(): rf_evaluator.get_summary()["mean"].to_dict(),
-        logistic_regression.get_name(): lr_evaluator.get_summary()["mean"].to_dict(),
-        naive_bayes.get_name(): nb_evaluator.get_summary()["mean"].to_dict(),
-            svm.get_name(): svm_evaluator.get_summary()["mean"].to_dict()
-        }
-
-        visualizer.display_overall_result(total_results)
+    # The visualizer prints the overall comparison and opens the chart.
+    if command in ("run", "summary"):
+        ResultsVisualizer().display_overall_result(overall_results)
 
 
 if __name__ == "__main__":

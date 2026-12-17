@@ -76,9 +76,15 @@ source .venv/bin/activate
 
 Install requirements.txt
 ```
+cd src
 pip install -r requirement.txt
 ```
 
+Running the app
+go to the src folder of the project, and run
+```
+python main.py
+```
 
 ## Resources:
 
