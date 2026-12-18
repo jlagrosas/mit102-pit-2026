@@ -5,6 +5,8 @@ This project aims to compare the performance of the five algorithms and determin
 This project is for the course **MIT 102: Advanced Database Systems**.
 <br />Professor: **Jocelyn B. Barbosa, Ph.D.**
 
+See [Research Paper](docs/ResearchPaper_EarthquakeClassificationEvaluation.md), in md.
+
 ## Algorithms
 
 The following algorithms are considered for this project:
