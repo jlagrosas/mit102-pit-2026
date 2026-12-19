@@ -31,7 +31,7 @@ class ClassificationEvaluator:
             model: Scikit-learn estimator or Pipeline.
             class_labels: Ordered list of target class labels.
             n_splits: Number of cross-validation folds.
-            random_state: Random seed for reproducibility.
+            random_state: Random seed for reproducibility; the random shuffling of records when constructing the training and testing folds.
         """
         
         self.model_name = model_name
@@ -61,6 +61,7 @@ class ClassificationEvaluator:
         all_y_true = []
         all_y_pred = []
 
+        # https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedKFold.html
         cv = StratifiedKFold(
             n_splits=self.n_splits,
             shuffle=True,

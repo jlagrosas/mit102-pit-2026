@@ -19,6 +19,8 @@ DATASET_PATH = BASE_DIR.parent / "data" / "raw" / "earthquake_dataset.csv"
 
 CLASS_LABELS = ["Low", "Moderate", "High"]
 N_SPLITS = 10
+
+# controls the randomness involved in constructing the decision trees
 RANDOM_STATE = 42
 
 # for knn, K_VALUE is the number of nearest neihbors
